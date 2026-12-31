@@ -1,0 +1,7 @@
+# build outputs (scripts/build.py writes to out/ only)
+/out/
+target/
+.zig-cache/
+zig-out/
+*.o
+__pycache__/

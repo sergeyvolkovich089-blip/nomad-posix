@@ -1,0 +1,16 @@
+# Cargo run by hand shares the build's cache (scripts/README.md): nothing
+# is written among the sources.
+[build]
+target-dir = "../out/common/cargo/user"
+
+# The none-target crypto row's soft-backend switch (srv-auth's Cargo.toml
+# note): the `aes` crate's AES-NI autodetect wing trips the rustc-LLVM
+# splitter bug ("Do not know how to split the result of this operator!")
+# on x86_64-unknown-none. `aes_force_soft` forces the pure-software
+# implementation for the bare-metal target only — host builds keep the
+# default (AES-NI where the CPU offers it).
+#
+# The kernel starts a thread only at an address divisible by 16 (LOWLEVEL.md,
+# 3.1). LLVM aligns a short function to its size alone, and `_start` is short.
+[target.x86_64-unknown-none]
+rustflags = ["--cfg", "aes_force_soft", "-C", "llvm-args=-align-all-functions=4"]

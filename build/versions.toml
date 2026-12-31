@@ -1,0 +1,16 @@
+# Everything the build takes from outside the tree, pinned.
+# Ports pin their own sources in ports/<name>/recipe.toml;
+# crates are pinned by the Cargo.lock files (cargo runs with --locked).
+
+[rust]
+# rust-toolchain.toml names the release.
+version = "1.100.0"
+commit = "0ef1bc386059596dada8fb65b50425aab2ea637a"
+
+[zig]
+# Also the C compiler: its clang 22.1.8 must match vendor/llvm-libc.
+version = "0.17.1"
+
+[zig.x86_64-linux]
+url = ["https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz"]
+sha256 = "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"

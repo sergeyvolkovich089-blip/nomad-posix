@@ -1,0 +1,61 @@
+[workspace]
+# The crates libposix is made of: the user-side libraries, the wire-ABI crates
+# and nomad-bundle, which writes the manifests. All kernel contact rides
+# libnomad, over kernel/userspace/libuserspace. servers/fs is here for
+# libposix's tests.
+members = [
+    "abi/bootcfg",
+    "abi/bootpak",
+    "abi/devabi",
+    "abi/elfobj",
+    "abi/fs",
+    "abi/gio",
+    "abi/termabi",
+    "abi/padabi",
+    "abi/pipeabi",
+    "abi/netsockabi",
+    "abi/permabi",
+    "abi/platabi",
+    "abi/timerabi",
+    "fs/hlfs",
+    "fs/gio-device",
+    "libmalloc",
+    "libmalloc/c",
+    "libposix/c",
+    "libnomad",
+    "libposix",
+    "libwayland",
+    "libwayland/c",
+    "vendor/dlmalloc",
+    "libshared",
+    "nomad-rt",
+    "servers/fs",
+    "tools/build-bundle",
+]
+resolver = "3"
+
+# Everything here is no_std capability code: there is nothing to unwind
+# into, ever (the library's panic policy is fail-fast `ud2`). Host test
+# binaries are exempt — cargo forces unwind for the test harness itself.
+[profile.dev]
+panic = "abort"
+[profile.release]
+panic = "abort"
+
+# sha2's soft backend trips a dev-profile codegen bug on
+# x86_64-unknown-none (rustc-LLVM: "Do not know how to split the result
+# of this operator!" in manifest digest code). One notch of optimization for that crate sidesteps
+# the splitter without touching the workspace's dev defaults.
+[profile.dev.package.sha2]
+opt-level = 1
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+
+[patch.crates-io]
+# sha2 by the processor's SHA instructions: vendor/sha2/NOMAD-PATCHES.md.
+sha2 = { path = "vendor/sha2" }
+
+# Offline workspace resolution; build-std supplies its own sysroot shim.
+rustc-std-workspace-alloc = { path = "vendor/rustc-std-workspace-alloc" }

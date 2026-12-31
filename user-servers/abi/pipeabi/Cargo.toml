@@ -1,0 +1,18 @@
+[package]
+name = "mimoza-pipeabi"
+version = "0.1.0"
+edition.workspace = true
+description = "PIPE_ABI — the cross-process pipe page (proto/pipe.nidl) and its byte ring, shared by libposix and srv-exec."
+
+[lib]
+name = "pipeabi"
+path = "src/lib.rs"
+
+[features]
+rustc-dep-of-std = ["dep:core"]
+
+[target.'cfg(target_os = "nomad")'.dependencies]
+core = { package = "rustc-std-workspace-core", version = "1.0", optional = true }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("nomad"))'] }

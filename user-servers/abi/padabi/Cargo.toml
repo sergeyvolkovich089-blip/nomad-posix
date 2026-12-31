@@ -1,0 +1,18 @@
+[package]
+name = "mimoza-padabi"
+version = "0.1.0"
+edition.workspace = true
+description = "PAD_ABI — the pad plane (proto/pad.nidl): a program's output as records (text, tables) in a ring the console drains. No control sequences on the wire."
+
+[lib]
+name = "padabi"
+path = "src/lib.rs"
+
+[features]
+rustc-dep-of-std = ["dep:core"]
+
+[target.'cfg(target_os = "nomad")'.dependencies]
+core = { package = "rustc-std-workspace-core", version = "1.0", optional = true }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("nomad"))'] }

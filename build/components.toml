@@ -1,0 +1,47 @@
+# The test programs of libposix (build/configure.py): `scripts/build.py smoke`.
+# They run on Nomad; Nomad's own stand starts posix-smoke, which starts the
+# others.
+
+flags = ["--posix", "-O1", "-Wall", "-Wextra"]
+
+[program.posix-smoke]
+link = ["--posix"]
+grants = ["fs", "net"]
+sources = ["libc/tests/posix-smoke.c"]
+
+# The shared terminal, run by hand on the console: `!term-smoke`.
+[program.term-smoke]
+link = ["--posix"]
+grants = ["fs"]
+sources = ["libc/tests/term-smoke.c"]
+
+# A pipeline of the shell, run by hand on the console (the file says how).
+[program.pipe-smoke]
+link = ["--posix"]
+grants = ["fs"]
+sources = ["libc/tests/pipe-smoke.c"]
+
+# Pseudo-terminals, run by posix-smoke.
+[program.pty-smoke]
+link = ["--posix"]
+grants = ["fs"]
+sources = ["libc/tests/pty-smoke.c"]
+
+# What a program prints, seen from the shell.
+[program.say-posix]
+link = ["--posix"]
+grants = ["fs"]
+sources = ["libc/tests/say.c"]
+define = ["SAY_POSIX"]
+
+# With libposix.so, and plugins, which resolve their imports in the executable.
+[program.posix-root-smoke]
+link = ["--posix-shared", "--export-dynamic"]
+grants = ["fs"]
+posix_root = true
+plugin_dirs = ["/lib/plug"]
+sources = ["libc/tests/posix-root-smoke.c"]
+
+[plugin."libplug.so"]
+flags = ["--pic", "-O2", "-Wall", "-Wextra"]
+sources = ["libc/tests/libplug.c"]

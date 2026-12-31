@@ -1,0 +1,24 @@
+[package]
+name = "mimoza-libposix-c"
+version = "0.1.0"
+edition.workspace = true
+description = "libposix.a — libposix's C exports plus libmalloc's C heap as one static library for ported C programs (it stands in for libmalloc.a at the link)."
+
+[lib]
+name = "posix"
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[dependencies]
+libposix = { package = "mimoza-libposix", path = ".." }
+libmalloc = { package = "mimoza-libmalloc", path = "../../libmalloc", features = ["c-abi"] }
+nomad = { package = "libnomad", path = "../../libnomad" }
+permabi = { package = "mimoza-permabi", path = "../../abi/permabi" }
+libshared = { path = "../../libshared" }
+# Native libc FILE uses the same FS transport even in a compatibility build.
+nomad-rt = { path = "../../nomad-rt", features = ["c-abi"] }
+# libwayland-client/-server's C ABI (wl_*); its variadic half, wayland-c.c,
+# is added to the archive by the SDK build (build/configure.py).
+wayland-c = { path = "../../libwayland/c" }
